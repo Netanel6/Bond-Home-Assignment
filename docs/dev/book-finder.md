@@ -1,7 +1,7 @@
 # Book Finder (Android)
 
-Status: implement (phase 1/7 merged into `dev`; phase 2/7 done on `feature/phase-2-search`, awaiting approval)
-Last updated: 2026-12-24
+Status: implement (phases 1–2 merged into `dev` and `main`; phase 3/7 done on `feature/phase-3-detail`, awaiting approval)
+Last updated: 2026-12-25
 Internal AI-SDLC file. Must NOT be included in the submission ZIP.
 
 Evidence tags: **[V]** verified by running or reading the source, **[A]** assumption. Our decisions are the ADRs.
@@ -36,18 +36,18 @@ Status: Planned → Implemented → Verified.
 |---|---|---|---|---|---|---|
 | R01 | Use Open Library search endpoint `search.json?q=` | API | M | `OpenLibraryApi` (Retrofit) | JSON fixture test + manual | Verified |
 | R02 | Read `key`, `title`, `author_name` (list), `first_publish_year`, `cover_i` | API | M | `BookDto` → `Book` | Mapping test | Verified |
-| R03 | "Some fields may be missing" is handled | API | M | Nullable DTO fields, mapper rules, UI fallbacks | Mapping test + manual | Implemented (data layer verified; UI fallbacks in phases 2–4) |
-| R04 | Covers from `covers.openlibrary.org/b/id/<cover_i>-M.jpg` | API | M | `CoverSize`/URL helper, Coil | URL test + manual | Verified in the results list (size M); size L in phase 3 |
+| R03 | "Some fields may be missing" is handled | API | M | Nullable DTO fields, mapper rules, UI fallbacks | Mapping test + manual | Implemented (data layer verified; UI fallbacks on Search and Detail, Favourites in phase 4) |
+| R04 | Covers from `covers.openlibrary.org/b/id/<cover_i>-M.jpg` | API | M | `CoverSize`/URL helper, Coil | URL test + manual | Verified (size M in results, size L on Detail) |
 | R05 | Search field that searches as the user types | Search | M | Debounced query flow in `SearchViewModel` | VM tests + manual | Verified |
 | R06 | Results list shows cover, title, first author, year | Search | M | `SearchScreen` row (Compose) | Manual, screenshot | Verified |
 | R07 | Loading state | Search | M | `SearchContent.Loading` | VM test + manual | Verified |
 | R08 | Empty state | Search | M | `SearchContent.Empty` | VM test + manual | Verified |
 | R09 | Error state | Search | M | `SearchContent.Error` | VM test + airplane mode | Verified |
 | R10 | Retry on error | Search | M | `onRetry()` | VM test + manual | Verified |
-| R11 | Detail shows larger cover, title, **all** authors, year | Detail | M | `DetailScreen` (Compose), size `L` | Manual, multi-author book | Planned |
-| R12 | Favourite toggle on detail | Detail | M | `FavouritesRepository.setFavourite` | Repository test + manual | Planned |
+| R11 | Detail shows larger cover, title, **all** authors, year | Detail | M | `DetailScreen` (Compose), size `L` | Manual, multi-author book | Verified |
+| R12 | Favourite toggle on detail | Detail | M | `FavouritesRepository.setFavourite` | Repository test + manual | Verified |
 | R13 | Favourites screen lists favourite books | Favourites | M | `FavouritesFragment` (XML, RecyclerView) | Manual | Planned |
-| R14 | Favourites persist between launches | Favourites | M | Room | Force-stop and relaunch | Planned |
+| R14 | Favourites persist between launches | Favourites | M | Room | Force-stop and relaunch | Verified (toggle survives force-stop; list in phase 4) |
 | R15 | Favourites available offline | Favourites | M | Full book stored in Room; covers from Coil disk cache | Airplane mode + relaunch | Planned |
 | R16 | Local unit tests for search logic: the states | Tests | M | `SearchViewModelTest` | `testDebugUnitTest` | Verified |
 | R17 | Local unit tests for search logic: error handling | Tests | M | `SearchViewModelTest` | `testDebugUnitTest` | Verified |
@@ -242,7 +242,7 @@ State ownership: query → `SavedStateHandle`; search content → `SearchViewMod
 
 **ADR-7: Fixed brand colours, no dynamic colour (candidate's request).** A purple-to-blue gradient sampled from the button on Bond's site, used on the top bar and the primary button. All colours live in `colors.xml` / `values-night`, so Compose and XML screens match.
 
-**ADR-8: Screen events (candidate's decision, replaces "no event classes").** Each screen has a sealed `<Screen>UiEvent` in `<Screen>Model.kt`, next to its state, and the ViewModel exposes one `onEvent`. No `UiAction` flow until a screen has a real one-off effect. Phases 3–4 follow the same pattern.
+**ADR-8: Screen events (candidate's decision, replaces "no event classes").** Each screen has a sealed `<Screen>UiEvent` in `<Screen>Model.kt`, next to its state, and the ViewModel exposes one `onEvent`. No `UiAction` flow until a screen has a real one-off effect. Phases 3–4 follow the same pattern. Navigation is a plain callback (`onBookClick`, `onBack`), not an event: the ViewModel has nothing to decide about it.
 
 **ADR-9: One `AppLogger` object (user request).** `d`, `w` and `e` each check `BuildConfig.DEBUG`; messages are inline lambdas, so release builds contain neither the calls nor the text. No Timber (third-party) and no HTTP logging interceptor. Cost: `unitTests.isReturnDefaultValues = true`, because `android.util.Log` throws in local tests. Logged now: app start, activity created, search start/finish/failure. To add with their phases: search state changes and retry (2), favourite added/removed (3), favourites list loaded (4).
 
@@ -308,7 +308,7 @@ Every phase ends with: focused tests + `assembleDebug`, matrix and verification 
 - [x] **2. Search** (R05–R10, R16–R18, E01)
   - Scope: `SearchViewModel` and state, Compose screen, fragment host and navigation, shared theme.
   - Exit: `SearchViewModelTest` passes with `--offline`; emulator: results, empty, airplane mode, Retry, rotation.
-- [ ] **3. Detail + favourite toggle** (R11, R12, R14)
+- [x] **3. Detail + favourite toggle** (R11, R12, R14)
   - Scope: Room, `FavouritesRepository`, Compose detail screen, navigation from Search.
   - Exit: `FavouritesRepositoryTest` passes; emulator: toggle survives force-stop; query and scroll position kept on return.
 - [ ] **4. Favourites** (R13, R15, R21)
@@ -343,6 +343,8 @@ Exclude: `build/`, `.gradle/`, `.kotlin/`, `.idea/`, `local.properties`, `.DS_St
 6. AI passed one lambda per action to the screen and had no event types. The candidate asked for events, now `SearchUiEvent` with a single `onEvent`.
 7. AI defined the minimum query length in the ViewModel. The candidate pointed out it belongs lower; it moved to `BookRepository`, since the server enforces it.
 8. The candidate questioned two `distinctUntilChanged` calls in one chain. The source was changed from the whole UI state to the query alone, leaving one call, and the undo case got the test it was missing.
+9. AI mapped `Book` to `DetailRoute` with a member and a `companion` factory, unlike the entity mapping. The candidate asked for extension functions.
+10. AI showed only a static placeholder while the large cover downloaded. The candidate said it looked wrong on the device, and a spinner was added.
 
 The candidate should add at least one correction of their own made during implementation or review.
 
@@ -373,6 +375,13 @@ b| 2026-12-24 | Phase 2: unit tests, debug build, lint | 25 passed (12 of them `
 Not yet checked for Search: TalkBack, RTL, 200% font (phase 5). Relaunching with `am start` after `am kill` did not restore state; returning with Back did.
 | 2026-12-25 | Events, min length move, single `distinctUntilChanged`: unit tests, debug build, lint | 26 passed; 0 lint errors |
 | 2026-12-25 | Same change on the API 37 emulator: short query hint, search, results | Passed |
+| 2026-12-25 | Phase 3: unit tests, debug build, lint | 30 passed (4 of them `FavouritesRepositoryTest`); 0 lint errors |
+| 2026-12-25 | Phase 3, API 37 emulator: open Detail, three authors, book without a year, add favourite, force-stop, relaunch, remove | Passed |
+| 2026-12-25 | Phase 3: Back from Detail; rotation and dark mode on Detail | Query and scroll position kept, no new request; passed |
+| 2026-12-25 | Route mapping as extensions, cover spinner: unit tests, debug build, lint | Passed |
+| 2026-12-25 | Detail on the emulator with a slowed network and empty cache; a book without a cover | Spinner, then cover; placeholder shown |
+
+Not yet checked for Detail: scrolling in landscape, offline, TalkBack, RTL, 200% font, process death. The DAO's SQL has no runtime test (the repository test uses a fake DAO); it was exercised on the emulator for insert, exists and delete, `observeAll` not until phase 4.
 
 Phase 1 also removed the template instrumented test and its Espresso/androidx.test dependencies: the plan has no instrumented tests.
 
