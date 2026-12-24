@@ -5,4 +5,9 @@
         <item name="android:windowBackground">@color/background</item>
         <item name="colorPrimary">@color/primary</item>
     </style>
+
+    <!-- AppCompat shrinks the title in landscape. This matches the Compose top bars. -->
+    <style name="TextAppearance.Bond.ToolbarTitle" parent="TextAppearance.AppCompat.Widget.ActionBar.Title">
+        <item name="android:textSize">22sp</item>
+    </style>
 </resources>
