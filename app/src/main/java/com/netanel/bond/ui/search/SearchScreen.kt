@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -152,7 +153,7 @@ private fun SearchContentArea(
             )
         }
 
-        SearchContent.Loading -> Centered { CircularProgressIndicator() }
+        SearchContent.Loading -> Loading()
 
         is SearchContent.Results -> Results(content.books, onBookClick)
 
@@ -182,6 +183,20 @@ private fun Centered(content: @Composable () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         content()
+    }
+}
+
+/** The spinner is named and announced, so TalkBack users know a search is running. */
+@Composable
+private fun Loading() {
+    val label = stringResource(R.string.loading)
+    Centered {
+        CircularProgressIndicator(
+            Modifier.semantics {
+                contentDescription = label
+                liveRegion = LiveRegionMode.Polite
+            },
+        )
     }
 }
 

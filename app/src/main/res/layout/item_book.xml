@@ -26,6 +26,7 @@
 
         <TextView
             android:id="@+id/title"
+            android:textAlignment="viewStart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
@@ -36,6 +37,7 @@
 
         <TextView
             android:id="@+id/author"
+            android:textAlignment="viewStart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textColor="@color/on_surface_variant"
@@ -44,6 +46,7 @@
 
         <TextView
             android:id="@+id/year"
+            android:textAlignment="viewStart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textColor="@color/on_surface_variant"

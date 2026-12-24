@@ -1,6 +1,6 @@
 # Book Finder (Android)
 
-Status: implement (phases 1–3 merged into `dev`; phase 4/7 done on `feature/phase-4-favourites`, awaiting approval)
+Status: implement (phases 1–4 merged into `dev`; phase 5/7 on `feature/phase-5-hardening-docs`, awaiting the candidate's confirmation of `AI_USAGE.md`)
 Last updated: 2026-12-25
 Internal AI-SDLC file. Must NOT be included in the submission ZIP.
 
@@ -55,18 +55,18 @@ Status: Planned → Implemented → Verified.
 | R19 | Min SDK 30 | Technical | M | Already `minSdk = 30` in skeleton | Read merged manifest | Verified |
 | R20 | Kotlin | Technical | M | 100% Kotlin | Inspection | Ongoing (100% Kotlin so far) |
 | R21 | Both Compose and Views (XML), at least one screen in each | Technical | M | Search + Detail = Compose; Favourites = XML | Inspection | Verified (Search and Detail in Compose, Favourites in XML) |
-| R22 | Explain the Compose/XML choice in README | Technical, Submit | M | README section, per screen | Doc review | Planned |
+| R22 | Explain the Compose/XML choice in README | Technical, Submit | M | README section, per screen | Doc review | Implemented (awaiting candidate review) |
 | R23 | Only AndroidX/Jetpack, kotlinx, and **one** library each for networking, images, DI; no other third-party deps (except tests if really needed) | Technical | M | See stack; dependency audit | `:app:dependencies` review | Ongoing (audited in phase 1) |
 | R24 | Architecture of our choice, defensible | Technical | M | See Design | Code review | Planned |
-| R25 | `AI_USAGE.md`: where AI helped | AI tools | M | Root file | Doc review by candidate | Planned |
-| R26 | `AI_USAGE.md`: at least one place AI was wrong or its output was changed, and why | AI tools | M | Real entries only, from the log below | Candidate confirms each is true | Planned |
+| R25 | `AI_USAGE.md`: where AI helped | AI tools | M | Root file | Doc review by candidate | Implemented (awaiting candidate review) |
+| R26 | `AI_USAGE.md`: at least one place AI was wrong or its output was changed, and why | AI tools | M | Real entries only, from the log below | Candidate confirms each is true | Implemented (awaiting candidate review) |
 | R27 | Submit a ZIP | Submit | M | Packaging phase | List + extract + build | Planned |
 | R28 | ZIP includes the Gradle wrapper | Submit | M | `gradlew`, `gradlew.bat`, `gradle/wrapper/*` incl. jar | ZIP listing | Planned |
 | R29 | ZIP excludes `build/` and `.gradle/` | Submit | M | Packaging excludes | ZIP listing | Planned |
 | R30 | Opens and runs in the latest stable Android Studio | Submit | M | AGP 9.2.1 is in the supported range (7.1–9.5) | Docs [V]; opening it there is not yet done | Planned |
-| R31 | README: how to run | Submit | M | README | Follow it on a clean extract | Planned |
-| R32 | README: what you'd do with more time | Submit | M | README | Doc review | Planned |
-| R33 | README: known issues | Submit | M | README | Doc review | Planned |
+| R31 | README: how to run | Submit | M | README | Follow it on a clean extract | Implemented (awaiting candidate review) |
+| R32 | README: what you'd do with more time | Submit | M | README | Doc review | Implemented (awaiting candidate review) |
+| R33 | README: known issues | Submit | M | README | Doc review | Implemented (awaiting candidate review) |
 | R34 | Candidate understands everything submitted | Submit | M | Small codebase, short decision log | Walkthrough before submission | Planned |
 | O01 | AI tools may be used | AI tools | O | Allowed; disclosure in R25/R26 | – | – |
 | O02 | Extra test-only libraries allowed if really needed | Technical | O | Only `kotlinx-coroutines-test` + JUnit | Dependency audit | Planned |
@@ -346,6 +346,8 @@ Exclude: `build/`, `.gradle/`, `.kotlin/`, `.idea/`, `local.properties`, `.DS_St
 9. AI mapped `Book` to `DetailRoute` with a member and a `companion` factory, unlike the entity mapping. The candidate asked for extension functions.
 10. AI showed only a static placeholder while the large cover downloaded. The candidate said it looked wrong on the device, and a spinner was added.
 
+11. AI's XML list rows set no text alignment; in an RTL locale title and author aligned left and the year right. Found on the emulator in phase 5.
+
 The candidate should add at least one correction of their own made during implementation or review.
 
 ## Verification log
@@ -387,6 +389,12 @@ Not yet checked for Detail: scrolling in landscape, offline, TalkBack, RTL, 200%
 | 2026-12-25 | Phase 4, API 37 emulator: empty state, three favourites, airplane mode + fresh launch, offline Detail, removal, rotation, dark mode, 200% font | Passed |
 
 Not checked for Favourites: scroll position after returning from Detail (the list never exceeded the screen), TalkBack, RTL, process death. Seen once and not reproduced in 10 further tries: system Back did not leave the Favourites screen on its first visit.
+
+| 2026-12-25 | Phase 5: unit tests, debug build, lint | 30 passed; 0 lint errors |
+| 2026-12-25 | Phase 5, API 37 emulator, Hebrew locale + 200% font: Search results, Detail (portrait and landscape scroll), Favourites | RTL alignment bug found in XML rows, fixed and re-checked; rest passed |
+| 2026-12-25 | Phase 5: accessibility tree dump of Search, Detail, Favourites | Icon buttons labelled, toggle checkable, 48 dp targets; TalkBack itself not run |
+
+Phase 5 also: app label `Book Finder`; loading spinner named and announced (not observed on the device); template backup XML files and a redundant activity label removed. Dark theme was checked in phases 2–4.
 
 Phase 1 also removed the template instrumented test and its Espresso/androidx.test dependencies: the plan has no instrumented tests.
 
