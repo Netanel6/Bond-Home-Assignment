@@ -8,7 +8,12 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.fragment.findNavController
 import com.netanel.bond.R
+import com.netanel.bond.data.Book
+import com.netanel.bond.navigation.SearchRoute as SearchDestination
+import com.netanel.bond.navigation.toDetailRoute
 import com.netanel.bond.ui.theme.BondTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -25,7 +30,15 @@ class SearchFragment : Fragment() {
         id = R.id.search_compose_view
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
-            BondTheme { SearchRoute(viewModel) }
+            BondTheme { SearchRoute(viewModel, onBookClick = ::openDetail) }
+        }
+    }
+
+    private fun openDetail(book: Book) {
+        val navController = findNavController()
+        // A quick double tap must not stack two detail screens.
+        if (navController.currentDestination?.hasRoute<SearchDestination>() == true) {
+            navController.navigate(book.toDetailRoute())
         }
     }
 }
