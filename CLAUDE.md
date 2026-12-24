@@ -19,6 +19,8 @@ Use the `dev-cycle` skill and its associated skills and subagents as the primary
 
 Follow the defined lifecycle, phase dependencies, and approval gates. Do not introduce a parallel workflow or bypass required verification steps.
 
+Work on a feature branch and open a PR into `dev`. Merge into `main` only at checkpoints the user explicitly defines.
+
 ## Engineering Principles
 
 - Follow the mandatory technology stack.

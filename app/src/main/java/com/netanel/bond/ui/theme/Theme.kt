@@ -1,58 +1,35 @@
 package com.netanel.bond.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.colorResource
+import com.netanel.bond.R
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
-)
+/** Colours come from `colors.xml`, so XML screens and Compose screens always match. */
+@Composable
+fun BondTheme(content: @Composable () -> Unit) {
+    val base = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
+    val colors = base.copy(
+        primary = colorResource(R.color.primary),
+        onPrimary = colorResource(R.color.on_primary),
+        background = colorResource(R.color.background),
+        onBackground = colorResource(R.color.on_background),
+        surface = colorResource(R.color.background),
+        onSurface = colorResource(R.color.on_background),
+        onSurfaceVariant = colorResource(R.color.on_surface_variant),
+        surfaceContainer = colorResource(R.color.surface_container),
+    )
+    MaterialTheme(colorScheme = colors, content = content)
+}
 
 @Composable
-fun BondTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
-}
+fun brandGradient(): Brush = Brush.horizontalGradient(
+    listOf(
+        colorResource(R.color.brand_gradient_start),
+        colorResource(R.color.brand_gradient_end),
+    ),
+)
