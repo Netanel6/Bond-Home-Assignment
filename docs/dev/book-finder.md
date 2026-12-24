@@ -1,6 +1,6 @@
 # Book Finder (Android)
 
-Status: design (plan revision 2, awaiting approval before implementation phase 1; no app code written)
+Status: implement (phase 1/7 done, in review as a PR into `dev`)
 Last updated: 2026-12-24
 Internal AI-SDLC file. Must NOT be included in the submission ZIP.
 
@@ -20,7 +20,7 @@ Evidence tags: **[V]** verified by running or reading the source, **[A]** assump
 |---|---|
 | Assignment document is the source of truth | Every mandatory statement has a row (R01–R34); each is assigned to a phase below |
 | `dev-cycle` with approval gates | One phase per turn, stop after each; no commits without explicit approval |
-| Simple, maintainable, testable | One module, one app model, concrete repositories, fakes only at the API and DAO boundary |
+| Simple, maintainable, testable | One module, one app model, one repository interface (ADR-10) |
 | No unnecessary abstractions or dependencies | No use cases, base classes, event/action layer, Material Views, mocking library or Robolectric |
 | Respect AI restrictions | AI is allowed; `AI_USAGE.md` is mandatory and built only from the true log below |
 | Verify before marking complete | A row becomes Verified only with an entry in the verification log |
@@ -34,10 +34,10 @@ Status: Planned → Implemented → Verified.
 
 | ID | Requirement | Source | Priority | Implementation | Verification | Status |
 |---|---|---|---|---|---|---|
-| R01 | Use Open Library search endpoint `search.json?q=` | API | M | `OpenLibraryApi` (Retrofit) | JSON fixture test + manual | Planned |
-| R02 | Read `key`, `title`, `author_name` (list), `first_publish_year`, `cover_i` | API | M | `BookDto` → `Book` | Mapping test | Planned |
-| R03 | "Some fields may be missing" is handled | API | M | Nullable DTO fields, mapper rules, UI fallbacks | Mapping test + manual | Planned |
-| R04 | Covers from `covers.openlibrary.org/b/id/<cover_i>-M.jpg` | API | M | `CoverSize`/URL helper, Coil | URL test + manual | Planned |
+| R01 | Use Open Library search endpoint `search.json?q=` | API | M | `OpenLibraryApi` (Retrofit) | JSON fixture test + manual | Verified |
+| R02 | Read `key`, `title`, `author_name` (list), `first_publish_year`, `cover_i` | API | M | `BookDto` → `Book` | Mapping test | Verified |
+| R03 | "Some fields may be missing" is handled | API | M | Nullable DTO fields, mapper rules, UI fallbacks | Mapping test + manual | Implemented (data layer verified; UI fallbacks in phases 2–4) |
+| R04 | Covers from `covers.openlibrary.org/b/id/<cover_i>-M.jpg` | API | M | `CoverSize`/URL helper, Coil | URL test + manual | Implemented (URL verified; image display in phase 2) |
 | R05 | Search field that searches as the user types | Search | M | Debounced query flow in `SearchViewModel` | VM tests + manual | Planned |
 | R06 | Results list shows cover, title, first author, year | Search | M | `SearchScreen` row (Compose) | Manual, screenshot | Planned |
 | R07 | Loading state | Search | M | `SearchContent.Loading` | VM test + manual | Planned |
@@ -52,11 +52,11 @@ Status: Planned → Implemented → Verified.
 | R16 | Local unit tests for search logic: the states | Tests | M | `SearchViewModelTest` | `testDebugUnitTest` | Planned |
 | R17 | Local unit tests for search logic: error handling | Tests | M | `SearchViewModelTest` | `testDebugUnitTest` | Planned |
 | R18 | Tests use no device/emulator and no network | Tests | M | Fake `OpenLibraryApi`, coroutine test dispatcher | Run Gradle test task `--offline` | Planned |
-| R19 | Min SDK 30 | Technical | M | Already `minSdk = 30` in skeleton | Read merged manifest | Planned |
-| R20 | Kotlin | Technical | M | 100% Kotlin | Inspection | Planned |
+| R19 | Min SDK 30 | Technical | M | Already `minSdk = 30` in skeleton | Read merged manifest | Verified |
+| R20 | Kotlin | Technical | M | 100% Kotlin | Inspection | Ongoing (100% Kotlin so far) |
 | R21 | Both Compose and Views (XML), at least one screen in each | Technical | M | Search + Detail = Compose; Favourites = XML | Inspection | Planned |
 | R22 | Explain the Compose/XML choice in README | Technical, Submit | M | README section, per screen | Doc review | Planned |
-| R23 | Only AndroidX/Jetpack, kotlinx, and **one** library each for networking, images, DI; no other third-party deps (except tests if really needed) | Technical | M | See stack; dependency audit | `:app:dependencies` review | Planned |
+| R23 | Only AndroidX/Jetpack, kotlinx, and **one** library each for networking, images, DI; no other third-party deps (except tests if really needed) | Technical | M | See stack; dependency audit | `:app:dependencies` review | Ongoing (audited in phase 1) |
 | R24 | Architecture of our choice, defensible | Technical | M | See Design | Code review | Planned |
 | R25 | `AI_USAGE.md`: where AI helped | AI tools | M | Root file | Doc review by candidate | Planned |
 | R26 | `AI_USAGE.md`: at least one place AI was wrong or its output was changed, and why | AI tools | M | Real entries only, from the log below | Candidate confirms each is true | Planned |
@@ -144,9 +144,12 @@ com.netanel.bond
 │   ├── CoverUrl.kt             cover id + size → URL
 │   ├── remote/                 OpenLibraryApi, SearchDto (+ mapping)
 │   ├── local/                  AppDatabase, FavouriteDao, FavouriteEntity (+ mapping)
-│   ├── BookRepository.kt       search → SearchResult
+│   ├── BookRepository.kt       interface: search → SearchResult
+│   ├── OpenLibraryBookRepository.kt  the implementation
+│   ├── SearchResult.kt         SearchResult, SearchError
 │   └── FavouritesRepository.kt observeAll, observeIsFavourite, setFavourite
-├── di/AppModule.kt             Retrofit, Room providers
+├── logging/AppLogger.kt        only Logcat entry point, silent in release
+├── di/                         NetworkModule (Retrofit), RepositoryModule (@Binds); a Room module joins in phase 3
 └── ui/
     ├── theme/                  shared colours for Compose and XML
     ├── search/                 SearchFragment (ComposeView), SearchScreen, SearchViewModel, SearchUiState
@@ -154,7 +157,7 @@ com.netanel.bond
     └── favourites/             FavouritesFragment (XML), FavouritesAdapter, FavouritesViewModel
 ```
 
-One Gradle module. No repository interfaces and no use cases: tests replace `OpenLibraryApi` and `FavouriteDao`, which are already interfaces at the real system boundary.
+One Gradle module, no use cases. `BookRepository` is an interface (ADR-10); repository tests replace `OpenLibraryApi`, ViewModel tests replace `BookRepository`. `FavouritesRepository` stays a concrete class: `FavouriteDao` is already an interface.
 
 ### Component diagram
 
@@ -211,7 +214,7 @@ sealed interface SearchContent {
 }
 ```
 
-`BookRepository` catches only `IOException`, `HttpException` and `SerializationException`, so coroutine cancellation is never turned into an error.
+`OpenLibraryBookRepository` rethrows `CancellationException` first, then maps every other exception: `IOException` → Network, anything else → Server (logged as an error).
 
 State ownership: query → `SavedStateHandle`; search content → `SearchViewModel`; favourites → Room (single source of truth, observed as `Flow`); Detail's book → navigation arguments.
 
@@ -241,6 +244,12 @@ State ownership: query → `SavedStateHandle`; search content → `SearchViewMod
 
 **ADR-8: Smaller contracts than the AndroidStarter baseline.** No `UiEvent`/`UiAction` classes: two ViewModel functions per screen do not justify them.
 
+**ADR-9: One `AppLogger` object (user request).** `d`, `w` and `e` each check `BuildConfig.DEBUG`; messages are inline lambdas, so release builds contain neither the calls nor the text. No Timber (third-party) and no HTTP logging interceptor. Cost: `unitTests.isReturnDefaultValues = true`, because `android.util.Log` throws in local tests. Logged now: app start, activity created, search start/finish/failure. To add with their phases: search state changes and retry (2), favourite added/removed (3), favourites list loaded (4).
+
+**ADR-10: `BookRepository` is an interface (candidate's decision, replaces the earlier "no repository interfaces").** Gain: the ViewModel depends on a contract, so its tests use a simple fake repository, and another source (cache, different API) can be bound in `RepositoryModule` without touching callers. Cost: one more file and a `@Binds`. Limited to this repository on purpose.
+
+**ADR-11: Where strings live (candidate's request).** Configuration (API base URL, covers base URL, User-Agent) → `buildConfigField` in `app/build.gradle.kts`. User-facing text → `strings.xml`, from phase 2 on, shared by Compose and XML. Stays in code: the endpoint path and query fields, `@SerialName` keys (the API contract) and log messages (debug only, never translated).
+
 ### Risks
 
 | Risk | Mitigation | Status |
@@ -256,10 +265,10 @@ State ownership: query → `SavedStateHandle`; search content → `SearchViewMod
 
 Every phase ends with: focused tests + `assembleDebug`, matrix and verification log updated, short report, approval gate.
 
-- [ ] **1. Foundation + data** (R01–R04, R19, R20, R23)
+- [x] **1. Foundation + data** (R01–R04, R19, R20, R23)
   - Scope: version catalog and plugins, Hilt application, INTERNET permission, `Book`, `CoverUrl`, API, DTO mapping, `BookRepository`, Retrofit provider. Remove template tests and `Greeting`.
   - Not included: any real screen.
-  - Exit: `BookRepositoryTest` passes; debug APK builds; dependency list audited against R23.
+  - Exit: `OpenLibraryBookRepositoryTest` passes; debug APK builds; dependency list audited against R23.
 - [ ] **2. Search** (R05–R10, R16–R18, E01)
   - Scope: `SearchViewModel` and state, Compose screen, fragment host and navigation, shared theme.
   - Exit: `SearchViewModelTest` passes with `--offline`; emulator: results, empty, airplane mode, Retry, rotation.
@@ -280,7 +289,7 @@ Orchestration: implementation runs in the main session because the slices are sm
 ### Test plan (local JVM, no network)
 
 `SearchViewModelTest`: starts Idle · under 3 chars makes no call · rapid typing makes one call · Loading then Results · Empty · network error · HTTP 500 · malformed response · Retry succeeds · Retry can fail again · a new query cancels the slow old one · trailing space does not search again · clearing returns to Idle.
-`BookRepositoryTest`: missing fields · doc without key/title dropped · duplicate keys · invalid cover id · fixture decodes with unknown fields · cancellation is rethrown.
+`OpenLibraryBookRepositoryTest`: missing fields · doc without key/title dropped · duplicate keys · invalid cover id · fixture decodes with unknown fields · body without `docs` is an error, not "no results" · unexpected exception → Server · cancellation is not swallowed.
 `FavouritesRepositoryTest`: add, remove, repeated add is idempotent, all fields round-trip.
 
 ### Submission contents
@@ -292,6 +301,8 @@ Exclude: `build/`, `.gradle/`, `.kotlin/`, `.idea/`, `local.properties`, `.DS_St
 
 1. AI first looked up the newest version of each library. Coil 3.7.0 turned out to need compileSdk 37, so the choice was changed to 3.4.0 after checking the AAR metadata.
 2. An AI-written compatibility spike assumed `SavedStateHandle.toRoute()` works in local unit tests. It failed (`Bundle` not mocked), which shaped ADR-2 and the test plan.
+3. AI proposed concrete repositories without interfaces. The candidate added a `BookRepository` interface, so ViewModel tests can use a fake and the data source can be replaced.
+4. AI wrote three separate `catch` blocks. The candidate restructured them into one `catch (e: Exception)` with a `when` and a fallback for unexpected errors. A unit test then showed that this also caught coroutine cancellation, so an explicit rethrow was added before it.
 
 The candidate should add at least one correction of their own made during implementation or review.
 
@@ -303,8 +314,21 @@ The candidate should add at least one correction of their own made during implem
 | 2026-12-24 | Dependency spike (scratch copy): debug APK | Built |
 | 2026-12-24 | Spike tests | 3 passed, 1 failed (`toRoute` on JVM; finding, not a regression) |
 | 2026-12-24 | Live API and cover probes | See API findings |
+| 2026-12-24 | Phase 1: `testDebugUnitTest` | 12 passed, 0 failed |
+| 2026-12-24 | Phase 1: `assembleDebug`, `lintDebug` | Passed; 0 lint errors, 23 warnings (15 newer versions or SDK available, 7 unused template colours, 1 redundant label) |
+| 2026-12-24 | Phase 1: live search through the real Retrofit setup (scratch copy, not in the test suite) | 50 books; accents and special characters work; 2-char query → Server error; no matches → empty list |
+| 2026-12-24 | Phase 1: app launch on the API 37 emulator | Process running, no crash; blank screen as planned |
+| 2026-12-24 | Phase 1: release dependency groups | AndroidX, Kotlin/kotlinx, Hilt, Retrofit and their own transitive dependencies only |
+| 2026-12-24 | `AppLogger`: unit tests, debug build, lint | 12 passed; 0 lint errors |
+| 2026-12-24 | `AppLogger`: `Log` calls in compiled classes | Debug: present; release: none |
+| 2026-12-24 | `AppLogger`: Logcat on the emulator | App start and activity lines shown; search lines not yet seen on a device (no search screen) |
+| 2026-12-24 | `catch (e: Exception)` without a cancellation rethrow (scratch copy) | Cancellation test failed: `Failure(Server)` instead of no result |
+| 2026-12-24 | Repository interface + logs + rethrow: unit tests, debug build, lint | 13 passed; 0 lint errors |
+| 2026-12-24 | Config moved to `BuildConfig`: unit tests, debug build, lint, launch | 13 passed; 0 lint errors; app starts |
 
-Not verified: running the spike on a device, opening the project in Studio 2026.2.3, behaviour on API 30.
+Phase 1 also removed the template instrumented test and its Espresso/androidx.test dependencies: the plan has no instrumented tests.
+
+Not verified: opening the project in Studio 2026.2.3, behaviour on API 30.
 
 ## Open questions
 
