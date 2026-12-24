@@ -11,4 +11,9 @@
     <string name="search_error_server">The server had a problem. Try again.</string>
     <string name="retry">Retry</string>
     <string name="unknown_author">Unknown author</string>
+
+    <string name="detail_title">Book details</string>
+    <string name="navigate_back">Back</string>
+    <string name="favourite_add">Add to favourites</string>
+    <string name="favourite_remove">Remove from favourites</string>
 </resources>
