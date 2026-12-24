@@ -2,4 +2,5 @@
 <resources>
     <!-- A ComposeView created in code needs an id, or Compose cannot save its state. -->
     <item name="search_compose_view" type="id" />
+    <item name="detail_compose_view" type="id" />
 </resources>

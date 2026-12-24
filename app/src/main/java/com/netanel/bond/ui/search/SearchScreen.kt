@@ -1,6 +1,7 @@
 package com.netanel.bond.ui.search
 
 import android.content.res.Configuration
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -58,18 +59,24 @@ import com.netanel.bond.ui.theme.GradientTopBar
 import kotlinx.coroutines.Dispatchers
 
 @Composable
-fun SearchRoute(viewModel: SearchViewModel) {
+fun SearchRoute(
+    viewModel: SearchViewModel,
+    onBookClick: (Book) -> Unit,
+    onFavouritesClick: () -> Unit,
+) {
     // Immediate dispatch keeps the text field's cursor in step with fast typing.
     val state by viewModel.state.collectAsStateWithLifecycle(context = Dispatchers.Main.immediate)
-    SearchScreen(state, viewModel::onEvent)
+    SearchScreen(state, viewModel::onEvent, onBookClick, onFavouritesClick)
 }
 
 @Composable
 fun SearchScreen(
     state: SearchUiState,
     onEvent: (SearchUiEvent) -> Unit,
+    onBookClick: (Book) -> Unit,
+    onFavouritesClick: () -> Unit,
 ) {
-    Scaffold(topBar = { GradientTopBar(stringResource(R.string.search_title)) }) { padding ->
+    Scaffold(topBar = { SearchTopBar(onFavouritesClick) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -78,9 +85,24 @@ fun SearchScreen(
                 .imePadding(),
         ) {
             SearchField(state.query) { onEvent(SearchUiEvent.QueryChanged(it)) }
-            SearchContentArea(state, onRetry = { onEvent(SearchUiEvent.Retry) })
+            SearchContentArea(state, onRetry = { onEvent(SearchUiEvent.Retry) }, onBookClick)
         }
     }
+}
+
+@Composable
+private fun SearchTopBar(onFavouritesClick: () -> Unit) {
+    GradientTopBar(
+        title = stringResource(R.string.search_title),
+        actions = {
+            IconButton(onClick = onFavouritesClick) {
+                Icon(
+                    painterResource(R.drawable.ic_favorite),
+                    contentDescription = stringResource(R.string.favourites_title),
+                )
+            }
+        },
+    )
 }
 
 @Composable
@@ -113,7 +135,11 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
 }
 
 @Composable
-private fun SearchContentArea(state: SearchUiState, onRetry: () -> Unit) {
+private fun SearchContentArea(
+    state: SearchUiState,
+    onRetry: () -> Unit,
+    onBookClick: (Book) -> Unit,
+) {
     when (val content = state.content) {
         SearchContent.Idle -> {
             val length = state.query.trim().length
@@ -128,7 +154,7 @@ private fun SearchContentArea(state: SearchUiState, onRetry: () -> Unit) {
 
         SearchContent.Loading -> Centered { CircularProgressIndicator() }
 
-        is SearchContent.Results -> Results(content.books)
+        is SearchContent.Results -> Results(content.books, onBookClick)
 
         is SearchContent.Empty -> Message(stringResource(R.string.search_empty, content.query))
 
@@ -176,7 +202,7 @@ private fun Message(text: String, onRetry: (() -> Unit)? = null) {
 }
 
 @Composable
-private fun Results(books: List<Book>) {
+private fun Results(books: List<Book>, onBookClick: (Book) -> Unit) {
     // The list leaves composition while loading, so every new search starts at the top.
     val listState = rememberLazyListState()
     val focusManager = LocalFocusManager.current
@@ -185,17 +211,20 @@ private fun Results(books: List<Book>) {
     }
     LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
         items(books, key = { it.key }) { book ->
-            BookRow(book)
+            BookRow(book) {
+                focusManager.clearFocus()
+                onBookClick(book)
+            }
             HorizontalDivider()
         }
     }
 }
 
 @Composable
-private fun BookRow(book: Book) {
+private fun BookRow(book: Book, onClick: () -> Unit) {
     val placeholder = painterResource(R.drawable.ic_book_placeholder)
     ListItem(
-        modifier = Modifier.semantics(mergeDescendants = true) {},
+        modifier = Modifier.clickable(onClick = onClick),
         leadingContent = {
             AsyncImage(
                 model = book.coverUrl(CoverSize.Medium),
@@ -244,5 +273,5 @@ private class SearchStates : PreviewParameterProvider<SearchUiState> {
 @Preview(fontScale = 2f)
 @Composable
 private fun SearchScreenPreview(@PreviewParameter(SearchStates::class) state: SearchUiState) {
-    BondTheme { SearchScreen(state, onEvent = {}) }
+    BondTheme { SearchScreen(state, onEvent = {}, onBookClick = {}, onFavouritesClick = {}) }
 }

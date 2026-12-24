@@ -2,6 +2,7 @@ package com.netanel.bond.ui.theme
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -16,13 +17,21 @@ import com.netanel.bond.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GradientTopBar(title: String) {
+fun GradientTopBar(
+    title: String,
+    navigationIcon: @Composable () -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {},
+) {
     Box(Modifier.background(brandGradient())) {
         TopAppBar(
             title = { Text(title) },
+            navigationIcon = navigationIcon,
+            actions = actions,
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = Color.Transparent,
                 titleContentColor = colorResource(R.color.on_brand),
+                navigationIconContentColor = colorResource(R.color.on_brand),
+                actionIconContentColor = colorResource(R.color.on_brand),
             ),
         )
     }
