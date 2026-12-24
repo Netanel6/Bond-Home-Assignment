@@ -5,4 +5,9 @@ interface BookRepository {
 
     /** Failures are returned as [SearchResult.Failure] and never thrown. Cancellation propagates. */
     suspend fun search(query: String): SearchResult
+
+    companion object {
+        /** The server rejects shorter queries, so callers must not send them. */
+        const val MIN_QUERY_LENGTH = 3
+    }
 }
