@@ -1,0 +1,22 @@
+{
+  "numFound": 6,
+  "start": 0,
+  "numFoundExact": true,
+  "q": "harry potter",
+  "offset": null,
+  "docs": [
+    {
+      "author_name": ["Jack Thorne", "John Tiffany", "J. K. Rowling"],
+      "cover_i": 7989100,
+      "ebook_access": "borrowable",
+      "first_publish_year": 2016,
+      "key": "/works/OL1W",
+      "title": "Harry Potter and the Cursed Child"
+    },
+    { "key": "/works/OL2W", "title": "Harry Potter e a criança amaldiçoada" },
+    { "key": "/works/OL3W", "title": "Null fields", "author_name": null, "cover_i": null, "first_publish_year": null },
+    { "key": "/works/OL1W", "title": "Repeated key" },
+    { "title": "No key" },
+    { "key": "/works/OL4W" }
+  ]
+}
