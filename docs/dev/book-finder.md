@@ -1,6 +1,6 @@
 # Book Finder (Android)
 
-Status: implement (phases 1–2 merged into `dev` and `main`; phase 3/7 done on `feature/phase-3-book-detail`, awaiting approval)
+Status: implement (phases 1–3 merged into `dev`; phase 4/7 done on `feature/phase-4-favourites`, awaiting approval)
 Last updated: 2026-12-25
 Internal AI-SDLC file. Must NOT be included in the submission ZIP.
 
@@ -36,7 +36,7 @@ Status: Planned → Implemented → Verified.
 |---|---|---|---|---|---|---|
 | R01 | Use Open Library search endpoint `search.json?q=` | API | M | `OpenLibraryApi` (Retrofit) | JSON fixture test + manual | Verified |
 | R02 | Read `key`, `title`, `author_name` (list), `first_publish_year`, `cover_i` | API | M | `BookDto` → `Book` | Mapping test | Verified |
-| R03 | "Some fields may be missing" is handled | API | M | Nullable DTO fields, mapper rules, UI fallbacks | Mapping test + manual | Implemented (data layer verified; UI fallbacks on Search and Detail, Favourites in phase 4) |
+| R03 | "Some fields may be missing" is handled | API | M | Nullable DTO fields, mapper rules, UI fallbacks | Mapping test + manual | Verified (data mapping; fallbacks on all three screens) |
 | R04 | Covers from `covers.openlibrary.org/b/id/<cover_i>-M.jpg` | API | M | `CoverSize`/URL helper, Coil | URL test + manual | Verified (size M in results, size L on Detail) |
 | R05 | Search field that searches as the user types | Search | M | Debounced query flow in `SearchViewModel` | VM tests + manual | Verified |
 | R06 | Results list shows cover, title, first author, year | Search | M | `SearchScreen` row (Compose) | Manual, screenshot | Verified |
@@ -46,15 +46,15 @@ Status: Planned → Implemented → Verified.
 | R10 | Retry on error | Search | M | `onRetry()` | VM test + manual | Verified |
 | R11 | Detail shows larger cover, title, **all** authors, year | Detail | M | `DetailScreen` (Compose), size `L` | Manual, multi-author book | Verified |
 | R12 | Favourite toggle on detail | Detail | M | `FavouritesRepository.setFavourite` | Repository test + manual | Verified |
-| R13 | Favourites screen lists favourite books | Favourites | M | `FavouritesFragment` (XML, RecyclerView) | Manual | Planned |
-| R14 | Favourites persist between launches | Favourites | M | Room | Force-stop and relaunch | Verified (toggle survives force-stop; list in phase 4) |
-| R15 | Favourites available offline | Favourites | M | Full book stored in Room; covers from Coil disk cache | Airplane mode + relaunch | Planned |
+| R13 | Favourites screen lists favourite books | Favourites | M | `FavouritesFragment` (XML, RecyclerView) | Manual | Verified |
+| R14 | Favourites persist between launches | Favourites | M | Room | Force-stop and relaunch | Verified |
+| R15 | Favourites available offline | Favourites | M | Full book stored in Room; covers from Coil disk cache | Airplane mode + relaunch | Verified on the emulator (metadata guaranteed; covers best effort, ADR-6) |
 | R16 | Local unit tests for search logic: the states | Tests | M | `SearchViewModelTest` | `testDebugUnitTest` | Verified |
 | R17 | Local unit tests for search logic: error handling | Tests | M | `SearchViewModelTest` | `testDebugUnitTest` | Verified |
 | R18 | Tests use no device/emulator and no network | Tests | M | Fake `OpenLibraryApi`, coroutine test dispatcher | Run Gradle test task `--offline` | Verified |
 | R19 | Min SDK 30 | Technical | M | Already `minSdk = 30` in skeleton | Read merged manifest | Verified |
 | R20 | Kotlin | Technical | M | 100% Kotlin | Inspection | Ongoing (100% Kotlin so far) |
-| R21 | Both Compose and Views (XML), at least one screen in each | Technical | M | Search + Detail = Compose; Favourites = XML | Inspection | Ongoing (Search is Compose; XML screen in phase 4) |
+| R21 | Both Compose and Views (XML), at least one screen in each | Technical | M | Search + Detail = Compose; Favourites = XML | Inspection | Verified (Search and Detail in Compose, Favourites in XML) |
 | R22 | Explain the Compose/XML choice in README | Technical, Submit | M | README section, per screen | Doc review | Planned |
 | R23 | Only AndroidX/Jetpack, kotlinx, and **one** library each for networking, images, DI; no other third-party deps (except tests if really needed) | Technical | M | See stack; dependency audit | `:app:dependencies` review | Ongoing (audited in phase 1) |
 | R24 | Architecture of our choice, defensible | Technical | M | See Design | Code review | Planned |
@@ -242,7 +242,7 @@ State ownership: query → `SavedStateHandle`; search content → `SearchViewMod
 
 **ADR-7: Fixed brand colours, no dynamic colour (candidate's request).** A purple-to-blue gradient sampled from the button on Bond's site, used on the top bar and the primary button. All colours live in `colors.xml` / `values-night`, so Compose and XML screens match.
 
-**ADR-8: Screen events (candidate's decision, replaces "no event classes").** Each screen has a sealed `<Screen>UiEvent` in `<Screen>Model.kt`, next to its state, and the ViewModel exposes one `onEvent`. No `UiAction` flow until a screen has a real one-off effect. Phases 3–4 follow the same pattern. Navigation is a plain callback (`onBookClick`, `onBack`), not an event: the ViewModel has nothing to decide about it.
+**ADR-8: Screen events (candidate's decision, replaces "no event classes").** Each screen has a sealed `<Screen>UiEvent` in `<Screen>Model.kt`, next to its state, and the ViewModel exposes one `onEvent`. No `UiAction` flow until a screen has a real one-off effect. Phases 3–4 follow the same pattern. The rule (candidate confirmed, 2026-12-25): an action that changes state is an event to the ViewModel; navigation with no logic is a callback to the Fragment; private components take plain lambdas. If navigation ever depends on logic (a check or a save first), it moves to an event and a `UiAction`.
 
 **ADR-9: One `AppLogger` object (user request).** `d`, `w` and `e` each check `BuildConfig.DEBUG`; messages are inline lambdas, so release builds contain neither the calls nor the text. No Timber (third-party) and no HTTP logging interceptor. Cost: `unitTests.isReturnDefaultValues = true`, because `android.util.Log` throws in local tests. Logged now: app start, activity created, search start/finish/failure. To add with their phases: search state changes and retry (2), favourite added/removed (3), favourites list loaded (4).
 
@@ -311,7 +311,7 @@ Every phase ends with: focused tests + `assembleDebug`, matrix and verification 
 - [x] **3. Detail + favourite toggle** (R11, R12, R14)
   - Scope: Room, `FavouritesRepository`, Compose detail screen, navigation from Search.
   - Exit: `FavouritesRepositoryTest` passes; emulator: toggle survives force-stop; query and scroll position kept on return.
-- [ ] **4. Favourites** (R13, R15, R21)
+- [x] **4. Favourites** (R13, R15, R21)
   - Scope: XML layouts, RecyclerView adapter, empty state, window insets, navigation to Detail.
   - Exit: emulator: airplane mode + fresh launch shows the list and opens Detail; removal updates the list.
 - [ ] **5. Hardening + docs** (R22, R24–R26, R31–R33, E02)
@@ -383,6 +383,11 @@ Not yet checked for Search: TalkBack, RTL, 200% font (phase 5). Relaunching with
 
 Not yet checked for Detail: scrolling in landscape, offline, TalkBack, RTL, 200% font, process death. The DAO's SQL has no runtime test (the repository test uses a fake DAO); it was exercised on the emulator for insert, exists and delete, `observeAll` not until phase 4.
 
+| 2026-12-25 | Phase 4: unit tests, debug build, lint, release dependency list | 30 passed; 0 lint errors; only AndroidX, kotlinx, Hilt, Retrofit, Coil and their transitive dependencies |
+| 2026-12-25 | Phase 4, API 37 emulator: empty state, three favourites, airplane mode + fresh launch, offline Detail, removal, rotation, dark mode, 200% font | Passed |
+
+Not checked for Favourites: scroll position after returning from Detail (the list never exceeded the screen), TalkBack, RTL, process death. Seen once and not reproduced in 10 further tries: system Back did not leave the Favourites screen on its first visit.
+
 Phase 1 also removed the template instrumented test and its Espresso/androidx.test dependencies: the plan has no instrumented tests.
 
 Not verified: opening the project in Studio 2026.2.3, behaviour on API 30.
@@ -394,3 +399,7 @@ Not verified: opening the project in Studio 2026.2.3, behaviour on API 30.
 ## Review findings
 
 None yet.
+
+### To revisit in the full review (phase 6)
+
+- **Navigation: callbacks or events + actions (ADR-8).** Kept as callbacks by the candidate on 2026-12-25, to avoid over-engineering. The other option gives one pattern on every screen (`onEvent` and a `UiAction` over a `Channel`) and testable navigation, at the cost of more types and a collector per Fragment. Also worth rehearsing as a live change for the interview.

@@ -10,8 +10,10 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.fragment.fragment
 import com.netanel.bond.logging.AppLogger
 import com.netanel.bond.navigation.DetailRoute
+import com.netanel.bond.navigation.FavouritesRoute
 import com.netanel.bond.navigation.SearchRoute
 import com.netanel.bond.ui.detail.DetailFragment
+import com.netanel.bond.ui.favourites.FavouritesFragment
 import com.netanel.bond.ui.search.SearchFragment
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -31,6 +33,7 @@ class MainActivity : AppCompatActivity() {
             navHost.navController.createGraph(startDestination = SearchRoute) {
                 fragment<SearchFragment, SearchRoute>()
                 fragment<DetailFragment, DetailRoute>()
+                fragment<FavouritesFragment, FavouritesRoute>()
             }
     }
 }

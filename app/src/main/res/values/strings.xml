@@ -16,4 +16,7 @@
     <string name="navigate_back">Back</string>
     <string name="favourite_add">Add to favourites</string>
     <string name="favourite_remove">Remove from favourites</string>
+
+    <string name="favourites_title">Favourites</string>
+    <string name="favourites_empty">No favourites yet. Tap the heart on a book to save it here.</string>
 </resources>

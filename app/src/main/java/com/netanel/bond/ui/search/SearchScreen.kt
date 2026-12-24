@@ -59,10 +59,14 @@ import com.netanel.bond.ui.theme.GradientTopBar
 import kotlinx.coroutines.Dispatchers
 
 @Composable
-fun SearchRoute(viewModel: SearchViewModel, onBookClick: (Book) -> Unit) {
+fun SearchRoute(
+    viewModel: SearchViewModel,
+    onBookClick: (Book) -> Unit,
+    onFavouritesClick: () -> Unit,
+) {
     // Immediate dispatch keeps the text field's cursor in step with fast typing.
     val state by viewModel.state.collectAsStateWithLifecycle(context = Dispatchers.Main.immediate)
-    SearchScreen(state, viewModel::onEvent, onBookClick)
+    SearchScreen(state, viewModel::onEvent, onBookClick, onFavouritesClick)
 }
 
 @Composable
@@ -70,8 +74,9 @@ fun SearchScreen(
     state: SearchUiState,
     onEvent: (SearchUiEvent) -> Unit,
     onBookClick: (Book) -> Unit,
+    onFavouritesClick: () -> Unit,
 ) {
-    Scaffold(topBar = { GradientTopBar(stringResource(R.string.search_title)) }) { padding ->
+    Scaffold(topBar = { SearchTopBar(onFavouritesClick) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -83,6 +88,21 @@ fun SearchScreen(
             SearchContentArea(state, onRetry = { onEvent(SearchUiEvent.Retry) }, onBookClick)
         }
     }
+}
+
+@Composable
+private fun SearchTopBar(onFavouritesClick: () -> Unit) {
+    GradientTopBar(
+        title = stringResource(R.string.search_title),
+        actions = {
+            IconButton(onClick = onFavouritesClick) {
+                Icon(
+                    painterResource(R.drawable.ic_favorite),
+                    contentDescription = stringResource(R.string.favourites_title),
+                )
+            }
+        },
+    )
 }
 
 @Composable
@@ -253,5 +273,5 @@ private class SearchStates : PreviewParameterProvider<SearchUiState> {
 @Preview(fontScale = 2f)
 @Composable
 private fun SearchScreenPreview(@PreviewParameter(SearchStates::class) state: SearchUiState) {
-    BondTheme { SearchScreen(state, onEvent = {}, onBookClick = {}) }
+    BondTheme { SearchScreen(state, onEvent = {}, onBookClick = {}, onFavouritesClick = {}) }
 }
