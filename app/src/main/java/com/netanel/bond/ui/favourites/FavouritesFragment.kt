@@ -68,10 +68,10 @@ class FavouritesFragment : Fragment(R.layout.fragment_favourites) {
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
             )
-            root.updatePadding(left = bars.left, right = bars.right)
-            binding.topBar.updatePadding(top = bars.top)
-            binding.list.updatePadding(bottom = bars.bottom)
-            binding.empty.updatePadding(bottom = bars.bottom)
+            // The top bar's gradient stays edge to edge; only its content moves in.
+            binding.topBar.updatePadding(left = bars.left, top = bars.top, right = bars.right)
+            binding.list.updatePadding(left = bars.left, right = bars.right, bottom = bars.bottom)
+            binding.empty.updatePadding(left = bars.left, right = bars.right, bottom = bars.bottom)
             insets
         }
     }

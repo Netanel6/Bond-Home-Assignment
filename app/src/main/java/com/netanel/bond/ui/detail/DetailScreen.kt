@@ -38,7 +38,7 @@ import com.netanel.bond.ui.theme.BondTheme
 import com.netanel.bond.ui.theme.GradientTopBar
 
 @Composable
-fun DetailRoute(viewModel: DetailViewModel, onBack: () -> Unit) {
+fun DetailScreenRoot(viewModel: DetailViewModel, onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     DetailScreen(state, viewModel::onEvent, onBack)
 }

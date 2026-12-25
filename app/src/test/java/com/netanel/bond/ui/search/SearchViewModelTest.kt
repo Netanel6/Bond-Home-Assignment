@@ -149,6 +149,15 @@ class SearchViewModelTest {
     }
 
     @Test
+    fun `the query is trimmed before it is sent`() = viewModelTest {
+        val viewModel = viewModel()
+        viewModel.type("  dune  ")
+        advanceUntilIdle()
+
+        assertEquals(listOf("dune"), repository.queries)
+    }
+
+    @Test
     fun `surrounding spaces do not search again`() = viewModelTest {
         val viewModel = viewModel()
         viewModel.type("dune")

@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -59,7 +60,7 @@ import com.netanel.bond.ui.theme.GradientTopBar
 import kotlinx.coroutines.Dispatchers
 
 @Composable
-fun SearchRoute(
+fun SearchScreenRoot(
     viewModel: SearchViewModel,
     onBookClick: (Book) -> Unit,
     onFavouritesClick: () -> Unit,
@@ -143,16 +144,15 @@ private fun SearchContentArea(
     when (val content = state.content) {
         SearchContent.Idle -> {
             val length = state.query.trim().length
-            Message(
-                if (length in 1 until MIN_QUERY_LENGTH) {
-                    stringResource(R.string.search_too_short, MIN_QUERY_LENGTH)
-                } else {
-                    stringResource(R.string.search_hint)
-                },
-            )
+            // A longer query that is still idle is waiting out the typing pause, so neither hint applies.
+            when {
+                length == 0 -> Message(stringResource(R.string.search_hint))
+                length < MIN_QUERY_LENGTH ->
+                    Message(stringResource(R.string.search_too_short, MIN_QUERY_LENGTH))
+            }
         }
 
-        SearchContent.Loading -> Centered { CircularProgressIndicator() }
+        SearchContent.Loading -> Loading()
 
         is SearchContent.Results -> Results(content.books, onBookClick)
 
@@ -182,6 +182,20 @@ private fun Centered(content: @Composable () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         content()
+    }
+}
+
+/** The spinner is named and announced, so TalkBack users know a search is running. */
+@Composable
+private fun Loading() {
+    val label = stringResource(R.string.loading)
+    Centered {
+        CircularProgressIndicator(
+            Modifier.semantics {
+                contentDescription = label
+                liveRegion = LiveRegionMode.Polite
+            },
+        )
     }
 }
 
