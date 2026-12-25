@@ -1,6 +1,6 @@
 # Book Finder (Android)
 
-Status: review (phase 6/7 on `feature/phase-6-verify`; chosen findings fixed and re-verified; awaiting approval to commit)
+Status: implement (phase 7: packaging done; code walkthrough with the candidate, R34, still open)
 Last updated: 2026-12-25
 Internal AI-SDLC file. Must NOT be included in the submission ZIP.
 
@@ -60,18 +60,18 @@ Status: Planned → Implemented → Verified.
 | R24 | Architecture of our choice, defensible | Technical | M | See Design | Code review | Verified (code review, phase 6) |
 | R25 | `AI_USAGE.md`: where AI helped | AI tools | M | Root file | Doc review by candidate | Verified (candidate went over the docs) |
 | R26 | `AI_USAGE.md`: at least one place AI was wrong or its output was changed, and why | AI tools | M | Real entries only, from the log below | Candidate confirms each is true | Verified (candidate went over the docs) |
-| R27 | Submit a ZIP | Submit | M | Packaging phase | List + extract + build | Planned |
-| R28 | ZIP includes the Gradle wrapper | Submit | M | `gradlew`, `gradlew.bat`, `gradle/wrapper/*` incl. jar | ZIP listing | Planned |
-| R29 | ZIP excludes `build/` and `.gradle/` | Submit | M | Packaging excludes | ZIP listing | Planned |
+| R27 | Submit a ZIP | Submit | M | Packaging phase | List + extract + build | Verified (`dist/BookFinder.zip`, extracted and built) |
+| R28 | ZIP includes the Gradle wrapper | Submit | M | `gradlew`, `gradlew.bat`, `gradle/wrapper/*` incl. jar | ZIP listing | Verified (ZIP listing) |
+| R29 | ZIP excludes `build/` and `.gradle/` | Submit | M | Packaging excludes | ZIP listing | Verified (ZIP listing) |
 | R30 | Opens and runs in the latest stable Android Studio | Submit | M | AGP 9.2.1 is in the supported range (7.1–9.5) | Candidate opened and ran it in Android Studio throughout development (their report) | Verified by the candidate |
-| R31 | README: how to run | Submit | M | README | Follow it on a clean extract | Implemented (to be followed on a clean extract in phase 7) |
+| R31 | README: how to run | Submit | M | README | Follow it on a clean extract | Verified (command-line steps on a clean extract, existing Gradle cache) |
 | R32 | README: what you'd do with more time | Submit | M | README | Doc review | Verified (candidate went over the docs) |
 | R33 | README: known issues | Submit | M | README | Doc review | Verified (candidate went over the docs) |
 | R34 | Candidate understands everything submitted | Submit | M | Small codebase, short decision log | Walkthrough before submission | Planned |
 | O01 | AI tools may be used | AI tools | O | Allowed; disclosure in R25/R26 | – | – |
-| O02 | Extra test-only libraries allowed if really needed | Technical | O | Only `kotlinx-coroutines-test` + JUnit | Dependency audit | Planned |
+| O02 | Extra test-only libraries allowed if really needed | Technical | O | Only `kotlinx-coroutines-test` + JUnit | Dependency audit | Verified (JUnit and `kotlinx-coroutines-test` only) |
 | E01 | Survive rotation and process death | – | E | ViewModel + `SavedStateHandle` | Rotation, "don't keep activities" | Verified for Search (rotation, process death) |
-| E02 | Dark theme, RTL, TalkBack labels, 48 dp targets | – | E | Theme colours, start/end, descriptions | Manual spot check | Planned |
+| E02 | Dark theme, RTL, TalkBack labels, 48 dp targets | – | E | Theme colours, start/end, descriptions | Manual spot check | Verified by spot check (phases 2–5); TalkBack itself not run |
 
 There are no bonus requirements in the document, and no design mock-up.
 
@@ -314,11 +314,12 @@ Every phase ends with: focused tests + `assembleDebug`, matrix and verification 
 - [x] **4. Favourites** (R13, R15, R21)
   - Scope: XML layouts, RecyclerView adapter, empty state, window insets, navigation to Detail.
   - Exit: emulator: airplane mode + fresh launch shows the list and opens Detail; removal updates the list.
-- [ ] **5. Hardening + docs** (R22, R24–R26, R31–R33, E02)
+- [x] **5. Hardening + docs** (R22, R24–R26, R31–R33, E02)
   - Scope: dark theme, RTL, 200% font, accessibility labels, app name; `README.md`, `AI_USAGE.md`.
   - Exit: lint and full test run; candidate confirms every `AI_USAGE.md` entry.
-- [ ] **6. Verify + review**: all acceptance criteria mapped to evidence; `dev-agent:code-reviewer` (read-only diff review), then `dev-agent:e2e-tester`. Critical and Major findings fixed and re-checked.
-- [ ] **7. Packaging** (R27–R30, R34): clean ZIP, listing check, extract to an empty directory, build and test there; code walkthrough with the candidate. No external submission without approval.
+- [x] **6. Verify + review**: all acceptance criteria mapped to evidence; `dev-agent:code-reviewer` (read-only diff review), then `dev-agent:e2e-tester`. Critical and Major findings fixed and re-checked.
+- [x] **7a. Packaging** (R27–R30): clean ZIP, listing check, extract to an empty directory, build and test there.
+- [ ] **7b. Walkthrough** (R34): code walkthrough with the candidate, in a separate session. No external submission without approval.
 
 Orchestration: implementation runs in the main session because the slices are small and sequential. Subagents are used where independence adds value: code review and end-to-end testing.
 
@@ -369,7 +370,7 @@ The candidate should add at least one correction of their own made during implem
 | 2026-12-24 | `catch (e: Exception)` without a cancellation rethrow (scratch copy) | Cancellation test failed: `Failure(Server)` instead of no result |
 | 2026-12-24 | Repository interface + logs + rethrow: unit tests, debug build, lint | 13 passed; 0 lint errors |
 | 2026-12-24 | Config moved to `BuildConfig`: unit tests, debug build, lint, launch | 13 passed; 0 lint errors; app starts |
-b| 2026-12-24 | Phase 2: unit tests, debug build, lint | 25 passed (12 of them `SearchViewModelTest`); 0 lint errors |
+| 2026-12-24 | Phase 2: unit tests, debug build, lint | 25 passed (12 of them `SearchViewModelTest`); 0 lint errors |
 | 2026-12-24 | Phase 2, API 37 emulator: hint, short query, results, empty, offline, Retry offline and online, clear, dark mode | Passed |
 | 2026-12-24 | Phase 2: rotation with a scrolled list | Results and position kept, no new request |
 | 2026-12-24 | Phase 2: process death (another app on top, `am kill`, Back) | Query restored and searched again |
@@ -403,10 +404,15 @@ Phase 5 also: app label `Book Finder`; loading spinner named and announced (not 
 
 | 2026-12-25 | Phase 6 fixes: unit tests, lint, release build, install | 37 passed; 0 lint errors, 5 warnings |
 | 2026-12-25 | Phase 6 fixes: Favourites in landscape on the emulator | No regression; no side cutout there, so the inset change is not exercised. M2 and M4 checked by code and tests, not re-observed on the device |
+| 2026-12-25 | Phase 7: requirements re-checked against the brief and the sources; clean build, unit tests, debug + release, lint (`--offline --no-build-cache`) | 37 passed; 0 lint errors, 5 warnings |
+| 2026-12-25 | Phase 7: ZIP listing and content scan | Wrapper included; no `build/`, `.gradle/`, `.kotlin/`, `.idea/`, `local.properties`, `docs/`, `CLAUDE.md`; no local paths or e-mail found |
+| 2026-12-25 | Phase 7: extract to an empty directory, `testDebugUnitTest assembleDebug` | 37 passed; debug APK built. Used the machine's Gradle dependency cache, so a first-time download was not exercised |
+
+Phase 7 also added the missing README note that `./gradlew` needs a JDK (a phase 6 follow-up). The ZIP is built from the working tree without `CLAUDE.md` and `docs/`; rebuild it after any further change.
 
 Phase 1 also removed the template instrumented test and its Espresso/androidx.test dependencies: the plan has no instrumented tests.
 
-Not verified: opening the project in Studio 2026.2.3, behaviour on API 30.
+Not verified: behaviour on API 30 or a physical device; a first Gradle sync with an empty dependency cache. Opening in Android Studio is the candidate's report (R30).
 
 ## Open questions
 
