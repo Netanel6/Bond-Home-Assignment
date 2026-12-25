@@ -1,6 +1,6 @@
 # Book Finder (Android)
 
-Status: implement (phase 7/7 on `feature/phase-7-packaging`; ZIP built and verified; awaiting approval to commit and the candidate's walkthrough, R34)
+Status: implement (phase 7: packaging done; code walkthrough with the candidate, R34, still open)
 Last updated: 2026-12-25
 Internal AI-SDLC file. Must NOT be included in the submission ZIP.
 
@@ -318,7 +318,8 @@ Every phase ends with: focused tests + `assembleDebug`, matrix and verification 
   - Scope: dark theme, RTL, 200% font, accessibility labels, app name; `README.md`, `AI_USAGE.md`.
   - Exit: lint and full test run; candidate confirms every `AI_USAGE.md` entry.
 - [x] **6. Verify + review**: all acceptance criteria mapped to evidence; `dev-agent:code-reviewer` (read-only diff review), then `dev-agent:e2e-tester`. Critical and Major findings fixed and re-checked.
-- [ ] **7. Packaging** (R27–R30, R34): clean ZIP, listing check, extract to an empty directory, build and test there; code walkthrough with the candidate. No external submission without approval.
+- [x] **7a. Packaging** (R27–R30): clean ZIP, listing check, extract to an empty directory, build and test there.
+- [ ] **7b. Walkthrough** (R34): code walkthrough with the candidate, in a separate session. No external submission without approval.
 
 Orchestration: implementation runs in the main session because the slices are small and sequential. Subagents are used where independence adds value: code review and end-to-end testing.
 
