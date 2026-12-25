@@ -9,3 +9,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Kept locally, not versioned
+/docs/dev/book-finder.md
+/docs/Book_Finder_Android.docx
