@@ -10,7 +10,7 @@ Requirements: a recent stable Android Studio, Android SDK 36.1, and a device or 
 2. Let Gradle sync. The first sync needs a network connection to download dependencies (and JDK 21 for the Gradle daemon, if it is not installed).
 3. Run the `app` configuration.
 
-From the command line, with `ANDROID_HOME` set (or `sdk.dir` in `local.properties`):
+From the command line you also need a JDK (17 or newer) on the `PATH` or in `JAVA_HOME`; the one bundled with Android Studio works. With `ANDROID_HOME` set (or `sdk.dir` in `local.properties`):
 
 ```bash
 ./gradlew testDebugUnitTest
