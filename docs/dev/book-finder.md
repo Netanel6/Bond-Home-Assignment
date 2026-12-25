@@ -1,6 +1,6 @@
 # Book Finder (Android)
 
-Status: implement (phases 1–4 merged into `dev`; phase 5/7 on `feature/phase-5-hardening-docs`, awaiting the candidate's confirmation of `AI_USAGE.md`)
+Status: review (phase 6/7 on `feature/phase-6-verify`; chosen findings fixed and re-verified; awaiting approval to commit)
 Last updated: 2026-12-25
 Internal AI-SDLC file. Must NOT be included in the submission ZIP.
 
@@ -53,20 +53,20 @@ Status: Planned → Implemented → Verified.
 | R17 | Local unit tests for search logic: error handling | Tests | M | `SearchViewModelTest` | `testDebugUnitTest` | Verified |
 | R18 | Tests use no device/emulator and no network | Tests | M | Fake `OpenLibraryApi`, coroutine test dispatcher | Run Gradle test task `--offline` | Verified |
 | R19 | Min SDK 30 | Technical | M | Already `minSdk = 30` in skeleton | Read merged manifest | Verified |
-| R20 | Kotlin | Technical | M | 100% Kotlin | Inspection | Ongoing (100% Kotlin so far) |
+| R20 | Kotlin | Technical | M | 100% Kotlin | Inspection | Verified (no Java sources) |
 | R21 | Both Compose and Views (XML), at least one screen in each | Technical | M | Search + Detail = Compose; Favourites = XML | Inspection | Verified (Search and Detail in Compose, Favourites in XML) |
-| R22 | Explain the Compose/XML choice in README | Technical, Submit | M | README section, per screen | Doc review | Implemented (awaiting candidate review) |
-| R23 | Only AndroidX/Jetpack, kotlinx, and **one** library each for networking, images, DI; no other third-party deps (except tests if really needed) | Technical | M | See stack; dependency audit | `:app:dependencies` review | Ongoing (audited in phase 1) |
-| R24 | Architecture of our choice, defensible | Technical | M | See Design | Code review | Planned |
-| R25 | `AI_USAGE.md`: where AI helped | AI tools | M | Root file | Doc review by candidate | Implemented (awaiting candidate review) |
-| R26 | `AI_USAGE.md`: at least one place AI was wrong or its output was changed, and why | AI tools | M | Real entries only, from the log below | Candidate confirms each is true | Implemented (awaiting candidate review) |
+| R22 | Explain the Compose/XML choice in README | Technical, Submit | M | README section, per screen | Doc review | Verified (candidate went over the docs) |
+| R23 | Only AndroidX/Jetpack, kotlinx, and **one** library each for networking, images, DI; no other third-party deps (except tests if really needed) | Technical | M | See stack; dependency audit | `:app:dependencies` review | Verified (release dependencies, phase 6) |
+| R24 | Architecture of our choice, defensible | Technical | M | See Design | Code review | Verified (code review, phase 6) |
+| R25 | `AI_USAGE.md`: where AI helped | AI tools | M | Root file | Doc review by candidate | Verified (candidate went over the docs) |
+| R26 | `AI_USAGE.md`: at least one place AI was wrong or its output was changed, and why | AI tools | M | Real entries only, from the log below | Candidate confirms each is true | Verified (candidate went over the docs) |
 | R27 | Submit a ZIP | Submit | M | Packaging phase | List + extract + build | Planned |
 | R28 | ZIP includes the Gradle wrapper | Submit | M | `gradlew`, `gradlew.bat`, `gradle/wrapper/*` incl. jar | ZIP listing | Planned |
 | R29 | ZIP excludes `build/` and `.gradle/` | Submit | M | Packaging excludes | ZIP listing | Planned |
-| R30 | Opens and runs in the latest stable Android Studio | Submit | M | AGP 9.2.1 is in the supported range (7.1–9.5) | Docs [V]; opening it there is not yet done | Planned |
-| R31 | README: how to run | Submit | M | README | Follow it on a clean extract | Implemented (awaiting candidate review) |
-| R32 | README: what you'd do with more time | Submit | M | README | Doc review | Implemented (awaiting candidate review) |
-| R33 | README: known issues | Submit | M | README | Doc review | Implemented (awaiting candidate review) |
+| R30 | Opens and runs in the latest stable Android Studio | Submit | M | AGP 9.2.1 is in the supported range (7.1–9.5) | Candidate opened and ran it in Android Studio throughout development (their report) | Verified by the candidate |
+| R31 | README: how to run | Submit | M | README | Follow it on a clean extract | Implemented (to be followed on a clean extract in phase 7) |
+| R32 | README: what you'd do with more time | Submit | M | README | Doc review | Verified (candidate went over the docs) |
+| R33 | README: known issues | Submit | M | README | Doc review | Verified (candidate went over the docs) |
 | R34 | Candidate understands everything submitted | Submit | M | Small codebase, short decision log | Walkthrough before submission | Planned |
 | O01 | AI tools may be used | AI tools | O | Allowed; disclosure in R25/R26 | – | – |
 | O02 | Extra test-only libraries allowed if really needed | Technical | O | Only `kotlinx-coroutines-test` + JUnit | Dependency audit | Planned |
@@ -396,6 +396,14 @@ Not checked for Favourites: scroll position after returning from Detail (the lis
 
 Phase 5 also: app label `Book Finder`; loading spinner named and announced (not observed on the device); template backup XML files and a redundant activity label removed. Dark theme was checked in phases 2–4.
 
+| 2026-12-25 | Phase 6: clean build, unit tests, debug + release, lint, direct release dependencies | 30 passed; 0 lint errors, 5 warnings; only allowed libraries |
+| 2026-12-25 | Phase 6 e2e, API 37 emulator, AC1–AC13 | All pass. AC7: offline and timeout seen on the device; non-2xx and malformed JSON covered by unit tests only |
+| 2026-12-25 | Phase 6 e2e: Favourites scroll position, process death on Detail and Favourites, offline Detail | Passed |
+| 2026-12-25 | Phase 6 e2e: system Back on first Favourites visit | Not reproduced in 14 fresh launches |
+
+| 2026-12-25 | Phase 6 fixes: unit tests, lint, release build, install | 37 passed; 0 lint errors, 5 warnings |
+| 2026-12-25 | Phase 6 fixes: Favourites in landscape on the emulator | No regression; no side cutout there, so the inset change is not exercised. M2 and M4 checked by code and tests, not re-observed on the device |
+
 Phase 1 also removed the template instrumented test and its Espresso/androidx.test dependencies: the plan has no instrumented tests.
 
 Not verified: opening the project in Studio 2026.2.3, behaviour on API 30.
@@ -406,7 +414,18 @@ Not verified: opening the project in Studio 2026.2.3, behaviour on API 30.
 
 ## Review findings
 
-None yet.
+Phase 6 code review (read-only) and e2e: no Critical or Major.
+
+| ID | Severity | Finding | Status |
+|---|---|---|---|
+| M1 | Minor | Unused imports in `OpenLibraryBookRepository` | Fixed (by the candidate) |
+| M2 | Minor | General hint flashes during the typing pause for 3+ characters | Fixed |
+| M3 | Minor | Heart button does not clear focus (possible cause of the Back issue, unproven) | Accepted: not reproduced, dropped by the candidate |
+| M4 | Minor | Timeout is reported as "No connection" (also seen on the device) | Fixed |
+| M5 | Minor | Favourite toggle: changing label plus checked state is confusing for screen readers | Not selected |
+| N1–N7 | Nit | Composable/route name clash; merged error branches; unused colour; unused parameter and template keep rules; XML top bar in landscape; `onEach`+`collect`; inaccurate test comment | Fixed |
+
+Test gaps closed: `OpenLibraryApiTest` (request wiring, decoding, error mapping) and a trimmed-query test. README: mention that `./gradlew` needs a JDK.
 
 ### To revisit in the full review (phase 6)
 
