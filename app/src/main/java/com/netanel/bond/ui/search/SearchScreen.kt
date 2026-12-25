@@ -144,13 +144,12 @@ private fun SearchContentArea(
     when (val content = state.content) {
         SearchContent.Idle -> {
             val length = state.query.trim().length
-            Message(
-                if (length in 1 until MIN_QUERY_LENGTH) {
-                    stringResource(R.string.search_too_short, MIN_QUERY_LENGTH)
-                } else {
-                    stringResource(R.string.search_hint)
-                },
-            )
+            // A longer query that is still idle is waiting out the typing pause, so neither hint applies.
+            when {
+                length == 0 -> Message(stringResource(R.string.search_hint))
+                length < MIN_QUERY_LENGTH ->
+                    Message(stringResource(R.string.search_too_short, MIN_QUERY_LENGTH))
+            }
         }
 
         SearchContent.Loading -> Loading()
