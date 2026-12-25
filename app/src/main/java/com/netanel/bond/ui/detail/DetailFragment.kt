@@ -26,7 +26,7 @@ class DetailFragment : Fragment() {
         id = R.id.detail_compose_view
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
-            BondTheme { DetailRoute(viewModel, onBack = { findNavController().navigateUp() }) }
+            BondTheme { DetailScreenRoot(viewModel, onBack = { findNavController().navigateUp() }) }
         }
     }
 }

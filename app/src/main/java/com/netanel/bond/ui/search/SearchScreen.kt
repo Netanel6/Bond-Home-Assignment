@@ -60,7 +60,7 @@ import com.netanel.bond.ui.theme.GradientTopBar
 import kotlinx.coroutines.Dispatchers
 
 @Composable
-fun SearchRoute(
+fun SearchScreenRoot(
     viewModel: SearchViewModel,
     onBookClick: (Book) -> Unit,
     onFavouritesClick: () -> Unit,
