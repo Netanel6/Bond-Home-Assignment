@@ -21,7 +21,6 @@ fun BondTheme(content: @Composable () -> Unit) {
         surface = colorResource(R.color.background),
         onSurface = colorResource(R.color.on_background),
         onSurfaceVariant = colorResource(R.color.on_surface_variant),
-        surfaceContainer = colorResource(R.color.surface_container),
     )
     MaterialTheme(colorScheme = colors, content = content)
 }

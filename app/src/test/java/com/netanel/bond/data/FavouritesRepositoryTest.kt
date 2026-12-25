@@ -52,7 +52,7 @@ class FavouritesRepositoryTest {
         assertFalse(repository.observeIsFavourite(book.key).first())
     }
 
-    /** Mirrors the DAO contract in memory. The SQL itself is checked by Room at compile time. */
+    /** Mirrors the DAO contract in memory. The real SQL has no automated test. */
     private class FakeFavouriteDao : FavouriteDao {
         private val rows = MutableStateFlow(emptyMap<String, FavouriteEntity>())
 

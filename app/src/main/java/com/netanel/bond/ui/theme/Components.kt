@@ -38,10 +38,10 @@ fun GradientTopBar(
 }
 
 @Composable
-fun GradientButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun GradientButton(text: String, onClick: () -> Unit) {
     Button(
         onClick = onClick,
-        modifier = modifier.background(brandGradient(), ButtonDefaults.shape),
+        modifier = Modifier.background(brandGradient(), ButtonDefaults.shape),
         colors = ButtonDefaults.buttonColors(
             containerColor = Color.Transparent,
             contentColor = colorResource(R.color.on_brand),

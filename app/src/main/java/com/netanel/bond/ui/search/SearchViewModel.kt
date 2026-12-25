@@ -14,14 +14,12 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -73,11 +71,10 @@ class SearchViewModel @Inject constructor(
         combine(queries, retries) { query, _ -> query }
             // Cancels the previous search, so an old answer can never replace a newer one.
             .flatMapLatest(::contentFor)
-            .onEach { content ->
+            .collect { content ->
                 AppLogger.d(TAG) { "State: ${content::class.simpleName}" }
                 _state.update { it.copy(content = content) }
             }
-            .collect()
     }
 
     private fun contentFor(query: String) = flow {
